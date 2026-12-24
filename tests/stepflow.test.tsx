@@ -134,6 +134,38 @@ describe("Stepflow", () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
+  it("stays put on ArrowLeft at the first step and completes on ArrowRight at the last", () => {
+    const onComplete = vi.fn();
+    render(<Stepflow steps={steps.slice(0, 2)} run onComplete={onComplete} />);
+    fireEvent.keyDown(document, { key: "ArrowLeft" });
+    expect(screen.getByText("First step")).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+    expect(onComplete).not.toHaveBeenCalled();
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("ignores the arrow keys but still cancels on Escape when keyboard is false", () => {
+    const onCancel = vi.fn();
+    render(<Stepflow steps={steps} run keyboard={false} onCancel={onCancel} />);
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+    expect(screen.getByText("First step")).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  // Escape and the arrows drive the candidate window while an IME is composing.
+  it("ignores keys pressed during IME composition", () => {
+    const onCancel = vi.fn();
+    render(<Stepflow steps={steps} run onCancel={onCancel} />);
+    fireEvent.keyDown(document, { key: "ArrowRight", isComposing: true });
+    fireEvent.keyDown(document, { key: "Escape", isComposing: true });
+    expect(screen.getByText("First step")).toBeTruthy();
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
   // v1 listened on document with no target check, so ArrowLeft to move the
   // caret inside a form field navigated the tour instead.
   it("leaves arrow keys alone when focus is in a text field", () => {
@@ -183,6 +215,21 @@ describe("Stepflow", () => {
     render(<Stepflow steps={[{ target: { current: el }, content: "Click save" }]} run />);
     expect(screen.getByText("Click save")).toBeTruthy();
     expect(document.querySelector(".sf-highlight")).toBeTruthy();
+    el.remove();
+  });
+
+  it("follows its target when the window resizes", () => {
+    const el = document.createElement("button");
+    document.body.appendChild(el);
+    const rect = vi.spyOn(el, "getBoundingClientRect");
+    rect.mockReturnValue(new DOMRect(100, 100, 80, 40));
+    render(<Stepflow steps={[{ target: { current: el }, content: "Click save" }]} run />);
+    const ring = document.querySelector<HTMLElement>(".sf-highlight")!;
+    const top = parseFloat(ring.style.top);
+
+    rect.mockReturnValue(new DOMRect(100, 250, 80, 40));
+    fireEvent(window, new Event("resize"));
+    expect(parseFloat(ring.style.top)).toBe(top + 150);
     el.remove();
   });
 
@@ -243,6 +290,33 @@ describe("Stepflow", () => {
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
+  it("reports a rejected async lifecycle callback to onError", async () => {
+    const onError = vi.fn();
+    const error = new Error("analytics down");
+    render(
+      <Stepflow steps={steps} run onStart={() => Promise.reject(error)} onError={onError} />
+    );
+    await waitFor(() => expect(onError).toHaveBeenCalledWith(error));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("logs a callback error when there is no onError", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = new Error("analytics down");
+    render(
+      <Stepflow
+        steps={steps}
+        run
+        onCancel={() => {
+          throw error;
+        }}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(log).toHaveBeenCalledWith("[stepflow]", error);
+    log.mockRestore();
+  });
+
   it("cancels on an outside click when closeOnClick is set", async () => {
     const onCancel = vi.fn();
     render(<Stepflow steps={steps} run overlay={{ closeOnClick: true }} onCancel={onCancel} />);
@@ -293,6 +367,14 @@ describe("Stepflow", () => {
 
     fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(last);
+  });
+
+  // Left to the browser, Shift+Tab from the card walks out of the dialog.
+  it("wraps Shift+Tab from the card itself to its last control", () => {
+    render(<Stepflow steps={steps} run />);
+    expect(document.activeElement).toBe(screen.getByRole("dialog"));
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(next());
   });
 
   // Hosts pass an inline steps={[...]} array, so every parent render creates new

@@ -12,7 +12,7 @@ cd Stepflow
 npm install
 ```
 
-Node 18 or newer. CI runs Node 24.
+Node 22.12 or newer, on an even-numbered release (22, 24, 26): Vitest needs it. CI runs Node 24. This is only for working on Stepflow; the published package still supports Node 18.
 
 `npm install` also runs `prepare`, which installs the Husky hooks. If you cloned before the hooks existed, `npm run prepare` installs them without a reinstall.
 
