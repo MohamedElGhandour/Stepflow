@@ -1,27 +1,33 @@
-<h1>
-  <img src="./public/asset/favicon.svg" alt="Stepflow" width="28" height="28" style="vertical-align: middle;" />
-  Stepflow
-</h1>
+<div align="center">
 
-[![npm version](https://img.shields.io/npm/v/@mohamedelghandour/stepflow.svg)](https://www.npmjs.com/package/@mohamedelghandour/stepflow)
-[![npm downloads](https://img.shields.io/npm/dm/@mohamedelghandour/stepflow.svg)](https://www.npmjs.com/package/@mohamedelghandour/stepflow)
-[![bundle size](https://img.shields.io/badge/min%2Bgzip-3.2%20kB-blue.svg)](https://bundlephobia.com/package/@mohamedelghandour/stepflow)
-[![Demo](https://img.shields.io/badge/demo-live-blue.svg)](https://mohamedelghandour.github.io/Stepflow/demo/)
-[![GitHub stars](https://img.shields.io/github/stars/MohamedElGhandour/Stepflow.svg)](https://github.com/MohamedElGhandour/Stepflow/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+# Stepflow
 
-> Product tours and onboarding walkthroughs for React. One component, 3.2 kB min+gzip, zero runtime dependencies.
+**Product tours and onboarding walkthroughs for React.**
 
-![](./doc/assets/hero.png)
+![Stepflow running a tour in a React dashboard: a highlighted row of numbers with a step card below it](./doc/assets/hero.png)
 
-Live demo: https://mohamedelghandour.github.io/Stepflow/demo/
+[![npm version](https://img.shields.io/npm/v/@mohamedelghandour/stepflow?color=ffb43d&labelColor=171c1f)](https://www.npmjs.com/package/@mohamedelghandour/stepflow)
+[![CI status](https://img.shields.io/github/actions/workflow/status/MohamedElGhandour/Stepflow/ci.yml?branch=main&label=CI&labelColor=171c1f)](https://github.com/MohamedElGhandour/Stepflow/actions/workflows/ci.yml)
+![3.3 kB minified and gzipped](https://img.shields.io/badge/min%2Bgzip-3.3%20kB-ffb43d?labelColor=171c1f)
+[![MIT license](https://img.shields.io/badge/license-MIT-ffb43d?labelColor=171c1f)](./LICENSE)
 
----
+[**Live demo**](https://mohamedelghandour.github.io/Stepflow/demo/) · [**Documentation**](https://mohamedelghandour.github.io/Stepflow/) · [**Changelog**](./CHANGELOG.md) · [**Migrating from 1.x**](./MIGRATION.md)
+
+</div>
+
+## Why Stepflow
+
+- **Small.** 3.3 kB min+gzip, with no runtime dependencies.
+- **Yours to control.** One component and a `run` prop. Nothing renders while it is off.
+- **The page stays usable.** The overlay never blocks clicks, so a step can ask the user to press the real button.
+- **Safe async steps.** `onNext` can wait for a request or reject bad input, and Skip and Escape still work while it does.
+- **Accessible.** A labelled dialog with focus handling, keyboard navigation and reduced-motion support.
+- **Headless when you need it.** `useTour` gives you the logic, and you draw the card.
 
 ## Install
 
 ```bash
-npm i @mohamedelghandour/stepflow
+npm install @mohamedelghandour/stepflow
 ```
 
 Requires React 18 or 19. React and React DOM are peer dependencies — Stepflow adds no runtime dependencies of its own.
@@ -55,7 +61,7 @@ export function App() {
 }
 ```
 
-Three things worth knowing up front:
+Three things to know up front:
 
 - **`run` is yours to control.** Stepflow renders nothing while it is false. Flip it back in `onComplete` / `onCancel`.
 - **Targets take a ref, a selector, or nothing.** A ref survives refactors; a step with no target is centered, which is what you want for an intro or an outro.
@@ -80,9 +86,9 @@ Three things worth knowing up front:
 | `className` | `string` | — | Added to the card. |
 | `container` | `HTMLElement \| null` | `document.body` | Portal host. |
 
-Callbacks: `onStart`, `onStepChange`, `onNext`, `onPrev`, `onComplete`, `onCancel`, `onError`. Each receives `(step, index)`. `onNext` / `onPrev` may return a promise — the controls disable themselves until it settles, and throwing aborts the move.
+Callbacks: `onStart`, `onStepChange`, `onNext`, `onPrev`, `onComplete`, `onCancel`, `onError`. Each receives `(step, index)`. `onNext` / `onPrev` may return a promise. Next and Back are disabled until it settles, while Skip and Escape still cancel. Throwing aborts the move.
 
-Per-step: `target`, `title`, `content`, `onNext`, `onPrev`.
+Each step takes `target`, `title`, `content`, `onNext` and `onPrev`, all optional.
 
 ## Headless
 
@@ -98,13 +104,16 @@ const tour = useTour(steps, run, { onComplete: () => setRun(false) });
 
 ## Documentation
 
-📚 Full documentation: [./doc/README.md](./doc/README.md)
+| Guide | What it covers |
+| --- | --- |
+| [Quick start](./doc/getting-started/quick-start.md) | Install Stepflow and run a first tour |
+| [Configuration](./doc/guides/configuration.md) | Every prop and callback |
+| [Styling and theming](./doc/guides/styling-and-theming.md) | Class names, colours and dark cards |
+| [Accessibility](./doc/guides/accessibility.md) | Focus, keyboard and screen readers |
+| [Recipes](./doc/examples/common-recipes.md) | Ready-made patterns for common tours |
+| [API reference](./doc/api/index.md) | `<Stepflow />`, `useTour` and the types |
 
-- Getting started: [./doc/getting-started/quick-start.md](./doc/getting-started/quick-start.md)
-- Configuration: [./doc/guides/configuration.md](./doc/guides/configuration.md)
-- API reference: [./doc/api/index.md](./doc/api/index.md)
-- Styling and theming: [./doc/guides/styling-and-theming.md](./doc/guides/styling-and-theming.md)
-- Migrating from 1.x: [./MIGRATION.md](./MIGRATION.md)
+Browse everything on the [documentation site](https://mohamedelghandour.github.io/Stepflow/).
 
 ## Requirements
 
@@ -113,8 +122,8 @@ const tour = useTour(steps, run, { onComplete: () => setRun(false) });
 
 ## Contributing
 
-See [./doc/developers/contributing.md](./doc/developers/contributing.md).
+Bug reports and pull requests are welcome. Start with the [contributing guide](./doc/developers/contributing.md), and report security problems [privately](./SECURITY.md).
 
 ## License
 
-MIT. See [./LICENSE](./LICENSE).
+[MIT](./LICENSE) © Mohamed Elghandour

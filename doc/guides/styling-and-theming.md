@@ -182,13 +182,13 @@ The dots are 6px circles that grow to 12px and darken on the active one, with a
 0.1s transition on width and background:
 
 ```css
-.sf-root .sf-dot {
+.sf-root .sf-dots .sf-dot {
   width: 8px;
   height: 8px;
   background: #d4d4d8;
 }
 
-.sf-root .sf-dot.sf-active {
+.sf-root .sf-dots .sf-dot.sf-active {
   width: 20px;
   background: #2563eb;
 }
@@ -228,7 +228,7 @@ override yourself; six declarations cover it.
     color: #111;
   }
 
-  .sf-root .sf-dot.sf-active {
+  .sf-root .sf-dots .sf-dot.sf-active {
     background: #f5f5f7;
   }
 }

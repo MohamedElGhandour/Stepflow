@@ -4,7 +4,7 @@
 
 Stepflow renders product tours and onboarding walkthroughs in React. You render one component, `<Stepflow steps={steps} run={run} />`, and control when it runs. This documentation tracks the repository source and the TypeScript types in `src/`.
 
-![](./assets/hero.png)
+![Stepflow running a tour in a React dashboard: a highlighted row of numbers with a step card below it](./assets/hero.png)
 
 Start with [Installation](./getting-started/installation.md), then [Quick Start](./getting-started/quick-start.md). Coming from 1.x? Read [Migrating from 1.x to 2.0](../MIGRATION.md) first — the vanilla `start()` API is gone.
 

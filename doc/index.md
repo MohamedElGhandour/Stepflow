@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Stepflow
   text: Product tours for React
-  tagline: One component, 3.2 kB min+gzip, zero runtime dependencies. You render it and control a run prop.
+  tagline: One component, 3.3 kB min+gzip, zero runtime dependencies. You render it and control a run prop.
   image:
     src: /favicon.svg
     alt: Stepflow
