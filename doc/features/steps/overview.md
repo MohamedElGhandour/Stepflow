@@ -62,7 +62,7 @@ Selectors and raw elements still work, so a step can point at DOM you do not own
 
 Omit `target` and the card is centered in the viewport with no arrow. That is what you want for an intro or an outro.
 
-The same fallback covers a target that resolves but is not laid out — a collapsed accordion, an unopened modal, anything `display: none`. Stepflow checks for client rects before it measures, so a hidden target gets the centered card instead of a zero-size ring in the corner.
+The same fallback covers a target that resolves but is not laid out — a collapsed accordion, an unopened modal, anything `display: none`. Stepflow checks for client rects before it measures, so a hidden target gets the centered card instead of a zero-size ring in the corner. A selector that is not valid CSS gets it too, and is named once in `console.error`.
 
 ## Content is a React node
 

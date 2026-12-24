@@ -21,14 +21,26 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
 const DEFAULT_LABELS = { next: "Next", prev: "Back", cancel: "Skip", complete: "Done" };
 const EDITABLE = "input,textarea,select,[contenteditable=true]";
 
+/** Invalid selectors already reported: targets re-resolve on every scroll. */
+const reported = new Set<string>();
+
 function resolveTarget(target: StepTarget | undefined): HTMLElement | null {
   if (!target) return null;
-  const el =
-    typeof target === "string"
-      ? document.querySelector<HTMLElement>(target)
-      : target instanceof HTMLElement
-        ? target
-        : target.current;
+  let el: HTMLElement | null = null;
+  if (typeof target === "string") {
+    // querySelector throws on invalid CSS. Uncaught in an effect, that unmounts
+    // the host's whole React tree over a typo in a tour step.
+    try {
+      el = document.querySelector<HTMLElement>(target);
+    } catch {
+      if (!reported.has(target)) {
+        reported.add(target);
+        console.error(`[stepflow] Invalid CSS selector "${target}" as a step target; centering the card.`);
+      }
+    }
+  } else {
+    el = target instanceof HTMLElement ? target : target.current;
+  }
   // A present-but-unrendered target (collapsed accordion, unopened modal) gets
   // the centered fallback rather than a 0x0 ring at the viewport origin.
   return isVisible(el) ? el : null;
