@@ -120,7 +120,7 @@ const steps: Step[] = [
 - Notes / Edge cases:
   - The step hook runs first, then the matching `onNext` / `onPrev` prop on `<Stepflow>`.
   - Throwing — or rejecting — aborts the move. The index does not change and the tour stays on the current step, so the user can fix whatever the hook objected to and press Next again. The error goes to `onError`.
-  - While an awaited hook is in flight the Back, Next and Done buttons are disabled, so a double click cannot skip a step.
+  - While an awaited hook is in flight the Back, Next and Done buttons are disabled, so a double click cannot skip a step. Skip and Escape still cancel the tour.
   - `onNext` does not run on the last step. Its button is Done, which completes the tour.
 
 ---

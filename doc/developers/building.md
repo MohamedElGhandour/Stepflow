@@ -96,7 +96,7 @@ Run it after `npm run build` — it inspects and packs whatever is in `dist/` ri
 
 `scripts/verify-pack.mjs` proves that a real consumer can install this package and use it. It does five things:
 
-1. Walks every `./`-prefixed path in `exports`, `main`, `module`, and `types`, and checks each one exists on disk.
+1. Walks every `./`-prefixed path in `exports`, `main`, `module`, and `types`, and checks each one exists on disk. It also checks that `sideEffects` covers `**/*.css`; without that, webpack drops the stylesheet import from production builds.
 2. Runs `npm pack`, installs the resulting tarball into a fresh temp project alongside React and React DOM, then `require()`s it and asserts `Stepflow` is a function.
 3. Does the same through `import()`.
 4. Resolves `@mohamedelghandour/stepflow/styles.css` from that project, proving the subpath is exported and not just present in the tarball.

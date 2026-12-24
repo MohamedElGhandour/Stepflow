@@ -52,7 +52,7 @@
 .sf-root .sf-card-header {
   padding: 15px 10px 10px;
 }
-.sf-root.sf-no-body .sf-card-header {
+.sf-root .sf-no-body .sf-card-header {
   padding: 10px 10px 0;
 }
 .sf-root .sf-card-body {

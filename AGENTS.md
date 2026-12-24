@@ -27,7 +27,8 @@ Six files. Keep it that way — resist adding a directory per concept.
    scroll-locked, click-eating overlay on the page forever.
 3. **One transition at a time.** `lock` is a ref, not state, because it must be
    readable synchronously — state batches, and a double-click during an awaited
-   `onNext` used to advance twice.
+   `onNext` used to advance twice. Canceling is exempt: a hung `onNext` must
+   never trap the user, so `epoch` marks the abandoned move stale instead.
 4. **Effects key on `step?.target`, never on `step`.** Hosts pass an inline
    `steps={[...]}` array, so step objects are new on every parent render.
    Keying on the object re-ran `scrollIntoView` continuously.

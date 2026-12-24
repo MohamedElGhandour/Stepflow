@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Stepflow } from "../src/Stepflow";
 import type { Step } from "../src/types";
 
@@ -315,5 +315,74 @@ describe("Stepflow", () => {
     expect(el.scrollIntoView).toHaveBeenCalledTimes(1);
 
     el.remove();
+  });
+
+  // A hung onNext used to swallow Skip and Escape, trapping the user.
+  it.each([
+    ["Skip", () => fireEvent.click(screen.getByRole("button", { name: "Skip" }))],
+    ["Escape", () => fireEvent.keyDown(document, { key: "Escape" })],
+  ])("cancels from %s while an async onNext is in flight", async (_name, leave) => {
+    let release: () => void = () => {};
+    const local = vi.fn(() => new Promise<void>((resolve) => (release = resolve)));
+    const onNext = vi.fn();
+    const onCancel = vi.fn();
+    const onStepChange = vi.fn();
+    render(
+      <Stepflow
+        steps={[{ title: "One", onNext: local }, { title: "Two" }]}
+        run
+        onNext={onNext}
+        onCancel={onCancel}
+        onStepChange={onStepChange}
+      />
+    );
+
+    fireEvent.click(next());
+    leave();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onCancel.mock.calls[0]?.[1]).toBe(0);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+
+    // The abandoned move must not carry on once its promise settles.
+    await act(async () => release());
+    expect(onNext).not.toHaveBeenCalled();
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not let a move from a previous run advance a restarted tour", async () => {
+    const releases: Array<() => void> = [];
+    const onNext = () => new Promise<void>((resolve) => void releases.push(resolve));
+    const { rerender } = render(<Stepflow steps={steps} run onNext={onNext} />);
+
+    fireEvent.click(next());
+    await waitFor(() => expect(releases).toHaveLength(1));
+    rerender(<Stepflow steps={steps} run={false} onNext={onNext} />);
+    rerender(<Stepflow steps={steps} run onNext={onNext} />);
+
+    // The new run has its own move in flight; the old one must not unlock it.
+    fireEvent.click(next());
+    await waitFor(() => expect(releases).toHaveLength(2));
+    await act(async () => releases[0]?.());
+    expect(screen.getByText("First step")).toBeTruthy();
+    expect((next() as HTMLButtonElement).disabled).toBe(true);
+
+    await act(async () => releases[1]?.());
+    expect(screen.getByText("Second step")).toBeTruthy();
+  });
+
+  it("falls back to the last step when steps shrinks mid-tour", () => {
+    const onCancel = vi.fn();
+    const { rerender } = render(<Stepflow steps={steps} run onCancel={onCancel} />);
+    fireEvent.click(next());
+    fireEvent.click(next());
+
+    rerender(<Stepflow steps={steps.slice(0, 2)} run onCancel={onCancel} />);
+    expect(screen.getByText("Second step")).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onCancel.mock.calls[0]?.[1]).toBe(1);
+    expect(document.body.style.overflow).toBe("");
   });
 });

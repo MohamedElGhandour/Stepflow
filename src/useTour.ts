@@ -54,6 +54,10 @@ export function useTour(steps: Step[], run: boolean, callbacks: TourCallbacks): 
     setBusy(false);
   }
 
+  // A host can shorten `steps` mid-tour. An index past the end would leave the
+  // tour active (scroll locked) with no card to dismiss it from.
+  if (steps.length > 0 && index >= steps.length) setIndex(steps.length - 1);
+
   const active = run && steps.length > 0 && terminal === null;
   const status: Status = terminal ?? (active ? "active" : "idle");
 
@@ -68,9 +72,13 @@ export function useTour(steps: Step[], run: boolean, callbacks: TourCallbacks): 
   });
 
   // A transition lock has to be readable synchronously — state would batch.
-  const lock = useRef(false);
+  const lock = useRef<"idle" | "moving" | "ended">("idle");
+  // Bumped whenever a pending move stops being relevant (canceled, or `run`
+  // flipped), so its promise cannot advance a tour it no longer belongs to.
+  const epoch = useRef(0);
   useEffect(() => {
-    lock.current = false;
+    lock.current = "idle";
+    epoch.current += 1;
   }, [run]);
 
   // Reporting an error must not end the tour. `onNext` throwing is the
@@ -117,8 +125,13 @@ export function useTour(steps: Step[], run: boolean, callbacks: TourCallbacks): 
 
   const finish = useCallback(
     (next: Terminal) => {
-      if (!active || lock.current) return;
-      lock.current = true;
+      if (!active || lock.current === "ended") return;
+      // Completing waits for a pending move; canceling never does, or a hung
+      // `onNext` would trap the user in the tour.
+      if (next === "completed" && lock.current === "moving") return;
+      lock.current = "ended";
+      epoch.current += 1;
+      setBusy(false);
       // Terminal state first: the UI is gone before the host runs, so nothing
       // the host does can strand it on screen.
       setTerminal(next);
@@ -135,7 +148,7 @@ export function useTour(steps: Step[], run: boolean, callbacks: TourCallbacks): 
 
   const move = useCallback(
     (direction: 1 | -1) => {
-      if (!active || lock.current) return;
+      if (!active || lock.current !== "idle") return;
       const list = stepsRef.current;
       const target = index + direction;
       // Guard on the raw index, not a derived value that may lag a render.
@@ -154,19 +167,24 @@ export function useTour(steps: Step[], run: boolean, callbacks: TourCallbacks): 
         return;
       }
 
-      lock.current = true;
+      lock.current = "moving";
       setBusy(true);
+      const startedIn = epoch.current;
 
       void (async () => {
         try {
           await local?.(step, index);
+          if (epoch.current !== startedIn) return;
           await global?.(step, index);
+          if (epoch.current !== startedIn) return;
           setIndex(target);
         } catch (error) {
           report(error);
         } finally {
-          lock.current = false;
-          setBusy(false);
+          if (epoch.current === startedIn) {
+            lock.current = "idle";
+            setBusy(false);
+          }
         }
       })();
     },

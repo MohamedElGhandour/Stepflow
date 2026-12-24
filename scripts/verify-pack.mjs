@@ -37,6 +37,14 @@ if (fail.length) {
 }
 console.log(`✓ ${declared.size} declared paths all exist`);
 
+// Bundlers drop a bare `import "pkg/styles.css"` when sideEffects excludes it,
+// so the tour ships unstyled. Nothing below would notice: none of it bundles.
+if (pkg.sideEffects === false || (Array.isArray(pkg.sideEffects) && !pkg.sideEffects.includes("**/*.css"))) {
+  console.error('verify-pack FAILED\n  sideEffects must include "**/*.css"');
+  process.exit(1);
+}
+console.log("✓ stylesheet is marked as a side effect");
+
 // 2. Install the real tarball into a clean project and consume it.
 const tarball = run("npm", ["pack", "--silent", "--pack-destination", tmpdir()]).trim();
 const tarPath = join(tmpdir(), tarball);

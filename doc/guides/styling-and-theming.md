@@ -59,10 +59,8 @@ Every element the component renders, in render order:
 | `.sf-btn-skip` / `.sf-btn-prev` / `.sf-btn-next` / `.sf-btn-done` | One per button, alongside `.sf-btn`. |
 
 `.sf-card` carries no rules in the shipped stylesheet; it exists as a hook for
-you. `.sf-no-body` is styled by a selector that reads
-`.sf-root.sf-no-body .sf-card-header`, and the class is on the card rather than
-on the root, so that rule never matches today — treat `.sf-no-body` as a hook
-too, not as a rule you need to work around.
+you. `.sf-no-body` tightens the header's padding to `10px 10px 0`, through
+`.sf-root .sf-no-body .sf-card-header`.
 
 Which layout regions appear depends on `progressPosition`:
 

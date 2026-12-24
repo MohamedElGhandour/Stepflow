@@ -46,9 +46,10 @@ advances the index. Back does the same with `onPrev` in reverse. Both may
 return a promise; the index moves only after it resolves.
 
 Only one transition runs at a time. While an awaited callback is in flight the
-Next and Back buttons are disabled, and every other control — Skip, Done, the
-arrow keys, Escape — is ignored until the promise settles. A double-click can
-no longer skip a step or fire the same callback twice.
+Next and Back buttons are disabled, and the arrow keys are ignored until the
+promise settles. A double-click can no longer skip a step or fire the same
+callback twice. Skip and Escape keep working, so a slow or hung callback cannot
+trap the user in the tour.
 
 Done and Skip end the tour. Both put it in its terminal state (`completed` or
 `canceled`) *before* your `onComplete` / `onCancel` runs, so a callback that
