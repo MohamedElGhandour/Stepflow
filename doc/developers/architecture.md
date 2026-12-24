@@ -15,7 +15,7 @@ src/
     └── stepflow.scss the default theme
 ```
 
-Under a thousand lines of source, and about 3.3 kB min+gzip once built. React
+Under a thousand lines of source, and about 3.4 kB min+gzip once built. React
 and React DOM are peer dependencies; there are no runtime dependencies at all.
 (Exact figures deliberately omitted — run `wc -l src/*.ts src/*.tsx src/styles/*.scss`
 rather than trusting a number in a doc.)

@@ -8,9 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { computeHighlight, computePlacement, isVisible, type Placement, type Rect } from "./placement";
-import { useTour } from "./useTour";
-import type { ProgressType, StepflowProps, StepTarget } from "./types";
+import { computeHighlight, computePlacement, isVisible, type Placement, type Rect } from "./placement.js";
+import { useTour } from "./useTour.js";
+import type { ProgressType, StepflowProps, StepTarget } from "./types.js";
 
 /**
  * React logs a warning for useLayoutEffect during server rendering. The layout
