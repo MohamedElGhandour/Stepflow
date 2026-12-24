@@ -757,10 +757,10 @@ footer.end nav {
 .sf-root .sf-btn-done:hover {
   background: #ffc463;
 }
-.sf-root .sf-dot {
+.sf-root .sf-dots .sf-dot {
   background: var(--line-bright);
 }
-.sf-root .sf-dot.sf-active {
+.sf-root .sf-dots .sf-dot.sf-active {
   background: var(--spot);
 }
 .sf-root .sf-progress {
