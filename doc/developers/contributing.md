@@ -12,7 +12,7 @@ cd Stepflow
 npm install
 ```
 
-Node 18 or newer. CI runs Node 20.
+Node 18 or newer. CI runs Node 24.
 
 `npm install` also runs `prepare`, which installs the Husky hooks. If you cloned before the hooks existed, `npm run prepare` installs them without a reinstall.
 
@@ -42,7 +42,7 @@ If a hook blocks a push, fix the code. Do not reach for `--no-verify`; CI runs t
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request. One job, Ubuntu, Node 20, npm cache on:
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request. One job, Ubuntu, Node 24, npm cache on:
 
 ```
 npm ci
