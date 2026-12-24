@@ -77,7 +77,7 @@ const steps: Step[] = [
 
 - Notes / Edge cases:
   - Resolution runs on every measure — on step change, on window resize, and on scroll — so a target that mounts late is picked up.
-  - An unresolvable or unrendered target is treated as no target: centered card, no arrow, and the highlight collapses to a point at the viewport centre.
+  - An unresolvable or unrendered target is treated as no target: centered card, no arrow, and the highlight collapses to a point at the viewport centre. An invalid CSS selector is also named once in `console.error`.
 
 ## Callback order and errors
 

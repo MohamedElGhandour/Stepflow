@@ -68,7 +68,8 @@ yourself.
 
 A target that is in the DOM but not laid out — a collapsed accordion, an unopened
 modal, `display: none` — counts as absent, and the step renders centered instead
-of ringing a zero-size box.
+of ringing a zero-size box. So does a selector that is not valid CSS, which is also
+named once in `console.error`.
 
 Step callbacks are the hook for making the next target exist before the tour
 points at it:

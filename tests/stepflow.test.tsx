@@ -385,4 +385,37 @@ describe("Stepflow", () => {
     expect(onCancel.mock.calls[0]?.[1]).toBe(1);
     expect(document.body.style.overflow).toBe("");
   });
+
+  // querySelector throws on invalid CSS, inside a layout effect, which used to
+  // unmount the host's whole React tree.
+  it("centers the card and reports once when a selector is invalid", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onCancel = vi.fn();
+    try {
+      render(
+        <Stepflow
+          steps={[{ target: "#1bad", title: "One" }, { title: "Two" }]}
+          run
+          onCancel={onCancel}
+        />
+      );
+      const card = screen.getByRole("dialog");
+      expect(card.classList.contains("sf-visible")).toBe(true);
+      expect(card.className).not.toContain("sf-arrow");
+
+      fireEvent(window, new Event("resize"));
+      fireEvent.scroll(window);
+      fireEvent.click(next());
+      expect(screen.getByText("Two")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+      expect(onCancel).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("dialog")).toBeNull();
+
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(error.mock.calls[0]?.join(" ")).toContain('"#1bad"');
+    } finally {
+      error.mockRestore();
+    }
+  });
 });

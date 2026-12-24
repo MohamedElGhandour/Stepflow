@@ -63,6 +63,9 @@ line-by-line upgrade path.
   scroll was locked.
 - A present-but-hidden target now falls back to a centered card instead of
   anchoring a 0×0 highlight at the viewport origin.
+- An invalid CSS selector as a step target also falls back to a centered card,
+  and is named once in `console.error`, instead of throwing inside an effect and
+  unmounting the host app.
 - Position is recomputed on scroll as well as resize, so targets inside scroll
   containers no longer drift.
 - Targets inside nested scroll containers are scrolled into view, via native
