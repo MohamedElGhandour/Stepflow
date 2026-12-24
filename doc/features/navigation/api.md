@@ -56,9 +56,12 @@ A step with neither callback, in a tour with neither prop, moves synchronously
 While an awaited callback is in flight:
 
 - `busy` is `true` and the Next/Back buttons are `disabled`.
-- Further `next()`, `prev()`, `complete()`, and `cancel()` calls are ignored,
-  including the ones from the arrow keys, Escape, and the Skip button. Skip
-  stays visually enabled but its click does nothing until the promise settles.
+- Further `next()`, `prev()`, and `complete()` calls are ignored, including the
+  ones from the arrow keys.
+- `cancel()` still works, including from Escape and the Skip button. The tour
+  ends at once and the abandoned move has no further effect: the index does not
+  change, and an `onNext` / `onPrev` prop still waiting on the step's own hook
+  is not called. A late rejection still reaches `onError`.
 - If the promise resolves, the index advances. If it rejects, it does not.
 
 A rejection (or a synchronous throw) sends the error to `onError` and leaves the

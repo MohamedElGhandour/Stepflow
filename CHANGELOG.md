@@ -31,7 +31,8 @@ line-by-line upgrade path.
 - `exports` now has a real `"."` subpath with a `types` condition first and a
   `default` fallback, so `require()`, `import`, Vite, and `tsc` all resolve.
 - The stylesheet is reachable as `@mohamedelghandour/stepflow/styles.css`.
-  Previously it shipped in the tarball but no `exports` key referenced it.
+  Previously it shipped in the tarball but no `exports` key referenced it. It is
+  marked as a side effect, so webpack keeps the import in production builds.
 - Type declarations ship and resolve. 1.x emitted one file that imported an
   unresolvable build alias, so consumers silently got `any`.
 - Importing the package no longer throws in SSR. 1.x read `document` at module
@@ -43,6 +44,11 @@ line-by-line upgrade path.
   click-eating overlay on the page.
 - Rapid clicks during an async `onNext` no longer skip a step or double-fire
   callbacks; the controls disable until the promise settles.
+- Skip and Escape work while an async `onNext` / `onPrev` is pending, so a hung
+  promise cannot trap the user. The abandoned move has no further effect.
+- A pending move no longer advances a tour that was restarted in the meantime.
+- Shortening `steps` mid-tour falls back to the last remaining step instead of
+  leaving the page scroll-locked with no card.
 - `complete()` and `cancel()` are idempotent and mutually exclusive.
 - A throwing `onNext` / `onPrev` aborts the move and leaves the tour on its
   current step, instead of ending the tour. This is what makes a validating

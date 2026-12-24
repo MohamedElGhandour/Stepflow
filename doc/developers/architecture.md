@@ -78,7 +78,7 @@ That split exists so the geometry can be tested exactly rather than approximatel
 
 `useTour` enforces two invariants. Both were bugs in v1's store, and most of v1's reported problems were downstream of them.
 
-**One transition at a time.** `lock` is a ref, not state, because it has to be readable synchronously — React batches state updates, so two clicks in the same tick would both see the old value. `move()` sets the lock before awaiting a host callback and clears it in a `finally`. Without it, a double-click during an awaited `onNext` incremented the index twice: one step skipped, one callback fired twice. `busy` is the state mirror of the same fact, and it is what disables the buttons.
+**One transition at a time.** `lock` is a ref, not state, because it has to be readable synchronously — React batches state updates, so two clicks in the same tick would both see the old value. `move()` sets the lock before awaiting a host callback and clears it in a `finally`. Canceling is the exception: it ends the tour even mid-move, and bumps `epoch` so the pending promise finds it is stale and does nothing. Flipping `run` bumps it too, so an old run cannot move a new one. Without it, a double-click during an awaited `onNext` incremented the index twice: one step skipped, one callback fired twice. `busy` is the state mirror of the same fact, and it is what disables the buttons.
 
 Note that a transition with no callback to await does not take the lock and does not go through a microtask. Deferring a plain click would make every consumer's tests async for no reason.
 

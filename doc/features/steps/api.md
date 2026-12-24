@@ -105,7 +105,7 @@ If either one throws or rejects, the move is abandoned: the index does not chang
 />
 ```
 
-While an awaited hook is in flight, `useTour` reports `busy` and the card's buttons are disabled. Repeated clicks are dropped rather than queued.
+While an awaited hook is in flight, `useTour` reports `busy` and the card's Next and Back buttons are disabled; Skip and Escape still cancel. Repeated clicks are dropped rather than queued.
 
 ## Removed from 1.x
 

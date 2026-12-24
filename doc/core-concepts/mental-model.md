@@ -78,7 +78,7 @@ An error does not end the tour. The index does not advance and the card stays wh
 
 ## One transition at a time
 
-`onNext` and `onPrev` may return a promise, and Stepflow awaits it before changing the index. While one is in flight the tour holds a lock and the controls disable themselves, so a double-click cannot advance twice or fire the same callback twice. `useTour` exposes that as `busy`.
+`onNext` and `onPrev` may return a promise, and Stepflow awaits it before changing the index. While one is in flight the tour holds a lock and the Next and Back buttons disable themselves, so a double-click cannot advance twice or fire the same callback twice. `useTour` exposes that as `busy`. Canceling ignores the lock, so a promise that never settles cannot trap the user.
 
 If a callback throws, the move is abandoned and the index stays put — see [Steps and Targets](steps-and-targets.md#per-step-callbacks).
 

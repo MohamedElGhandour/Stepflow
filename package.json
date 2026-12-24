@@ -3,7 +3,9 @@
   "version": "2.0.0",
   "description": "A tiny React library for product tours and onboarding walkthroughs",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "main": "./dist/cjs/stepflow.cjs",
   "module": "./dist/esm/stepflow.js",
   "types": "./dist/types/index.d.ts",

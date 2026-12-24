@@ -93,6 +93,10 @@ function useTour(steps, run, callbacks) {
         setTerminal(null);
         setBusy(false);
     }
+    // A host can shorten `steps` mid-tour. An index past the end would leave the
+    // tour active (scroll locked) with no card to dismiss it from.
+    if (steps.length > 0 && index >= steps.length)
+        setIndex(steps.length - 1);
     const active = run && steps.length > 0 && terminal === null;
     const status = terminal ?? (active ? "active" : "idle");
     // Latest-ref so a host that re-creates its handlers every render (the normal
@@ -105,9 +109,13 @@ function useTour(steps, run, callbacks) {
         stepsRef.current = steps;
     });
     // A transition lock has to be readable synchronously — state would batch.
-    const lock = useRef(false);
+    const lock = useRef("idle");
+    // Bumped whenever a pending move stops being relevant (canceled, or `run`
+    // flipped), so its promise cannot advance a tour it no longer belongs to.
+    const epoch = useRef(0);
     useEffect(() => {
-        lock.current = false;
+        lock.current = "idle";
+        epoch.current += 1;
     }, [run]);
     // Reporting an error must not end the tour. `onNext` throwing is the
     // documented way to abort a move — a validation step that rejects bad input
@@ -154,9 +162,15 @@ function useTour(steps, run, callbacks) {
             guard(() => cb.current.onStepChange?.(step, index));
     }, [active, index, guard]);
     const finish = useCallback((next) => {
-        if (!active || lock.current)
+        if (!active || lock.current === "ended")
             return;
-        lock.current = true;
+        // Completing waits for a pending move; canceling never does, or a hung
+        // `onNext` would trap the user in the tour.
+        if (next === "completed" && lock.current === "moving")
+            return;
+        lock.current = "ended";
+        epoch.current += 1;
+        setBusy(false);
         // Terminal state first: the UI is gone before the host runs, so nothing
         // the host does can strand it on screen.
         setTerminal(next);
@@ -168,7 +182,7 @@ function useTour(steps, run, callbacks) {
             : cb.current.onCancel?.(step, index));
     }, [active, index, guard]);
     const move = useCallback((direction) => {
-        if (!active || lock.current)
+        if (!active || lock.current !== "idle")
             return;
         const list = stepsRef.current;
         const target = index + direction;
@@ -186,20 +200,27 @@ function useTour(steps, run, callbacks) {
             setIndex(target);
             return;
         }
-        lock.current = true;
+        lock.current = "moving";
         setBusy(true);
+        const startedIn = epoch.current;
         void (async () => {
             try {
                 await local?.(step, index);
+                if (epoch.current !== startedIn)
+                    return;
                 await global?.(step, index);
+                if (epoch.current !== startedIn)
+                    return;
                 setIndex(target);
             }
             catch (error) {
                 report(error);
             }
             finally {
-                lock.current = false;
-                setBusy(false);
+                if (epoch.current === startedIn) {
+                    lock.current = "idle";
+                    setBusy(false);
+                }
             }
         })();
     }, [active, index, report]);

@@ -106,8 +106,8 @@ export function Nav() {
 }
 ```
 
-While a returned promise is pending the controls disable themselves, and a second
-click cannot advance a second step.
+While a returned promise is pending the Next and Back buttons disable themselves,
+and a second click cannot advance a second step. Skip and Escape still cancel.
 
 ## Callbacks
 
