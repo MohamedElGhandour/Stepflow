@@ -46,6 +46,7 @@ const steps: Step[] = [
   - A ref is the idiomatic choice. A selector is resolved with `document.querySelector` each time the step is measured.
   - Omit it for a centered, target-less step.
   - A target that is present but not laid out is treated as missing, and the card is centered.
+  - A selector that is not valid CSS is treated as missing too, and named once in `console.error`.
   - The target stays clickable. The overlay is `pointer-events: none`, so a step can ask you to click the thing it is pointing at.
 
 ## `Step.title`

@@ -56,7 +56,7 @@ Stepflow reads `ref.current` when the step becomes active and again on every re-
 const steps: Step[] = [{ target: "#sidebar", title: "Sidebar", content: "Everything else lives here." }];
 ```
 
-It is passed to `document.querySelector`, so any valid selector works and the first match wins. Nothing warns you when the selector stops matching — that is the cost of a string.
+It is passed to `document.querySelector`, so any valid selector works and the first match wins. Nothing warns you when the selector stops matching — that is the cost of a string. Only a selector that is not valid CSS is reported; see [below](#missing-and-hidden-targets).
 
 **An `HTMLElement`.** For an element you are already holding: one handed to you by a library callback, or a node you created yourself. `target` takes an element, not `HTMLElement | null`, so narrow it first.
 
@@ -83,13 +83,15 @@ const steps: Step[] = [
 
 ## Missing and hidden targets
 
-A target resolves to nothing in two ways, and both end up centered.
+A target resolves to nothing in three ways, and all of them end up centered.
 
 **Missing.** A selector that matches no element, or a ref whose `current` is null.
 
+**Invalid.** A string that is not valid CSS, such as `"#1bad"` — an id that starts with a digit has to be escaped, for example with `CSS.escape`. This one is always a mistake, so Stepflow names the selector in a `console.error` with a `[stepflow]` prefix, once per selector. It does not go to `onError`, which is for callbacks.
+
 **Present but not laid out.** Stepflow checks the resolved element with `getClientRects()`. An element inside a collapsed accordion, an unopened modal, or anything with `display: none` has no client rects, so it is treated as absent. Note the boundary: `visibility: hidden` and `opacity: 0` elements *are* laid out, so they still get a ring around empty space.
 
-Either way you get the centered, arrow-less card — not a ring at the viewport origin and not a crash. The step still shows its `title` and `content`, so a tour with one missing target keeps working. If a step only makes sense once something is on screen, open it first in the previous step's `onNext`.
+In every case you get the centered, arrow-less card — not a ring at the viewport origin and not a crash. The step still shows its `title` and `content`, so a tour with one missing target keeps working. If a step only makes sense once something is on screen, open it first in the previous step's `onNext`.
 
 ## Title and content
 
