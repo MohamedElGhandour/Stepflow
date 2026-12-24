@@ -14,7 +14,7 @@ That is five steps in sequence:
 
 ```
 rm -rf dist                          start clean
-tsc -p tsconfig.build.json           declarations  → dist/types/
+npm run build:types                  declarations  → dist/types/, dist/cjs/types/
 rollup -c                            esm + cjs     → dist/esm/, dist/cjs/
 npm run build:css                    stylesheet    → dist/styles/
 npm run build:demo                   copies the ESM bundle + CSS → public/vendor/
@@ -25,6 +25,8 @@ build, so `public/vendor/` has to be refreshed alongside `dist/`. Nothing in the
 published tarball comes from it.
 
 `tsconfig.build.json` extends the root config and flips it to `emitDeclarationOnly` with `declaration` and `declarationMap` on, `rootDir: "src"`, and `declarationDir: "dist/types"`. It narrows `include` to `src` only, so tests and config files never reach the published types. Rollup does not emit declarations — the TypeScript plugin in `rollup.config.mjs` has `declaration: false` — because two tools writing `.d.ts` files into the same tree is a race worth not having.
+
+`npm run build:types` then copies the declarations to `dist/cjs/types/`, next to a one-line `package.json` that says `"type": "commonjs"`. Under `node16`, TypeScript reads a `.d.ts` as ESM or CommonJS from the nearest `package.json`, so a CommonJS project needs its own copy. For the same reason, relative imports in `src/` end in `.js`.
 
 Rollup builds the same `src/index.ts` twice, once as ESM and once as CJS, both with source maps and both with a version banner read out of `package.json`. React and React DOM are external, matched by `/^react($|\/)/` and `/^react-dom($|\/)/` so subpaths like `react-dom/client` are excluded too. Bundling them would ship a second copy of React into every consumer.
 
@@ -42,8 +44,9 @@ Expanded output, not compressed. The stylesheet is meant to be read and overridd
 dist/
 ├── esm/stepflow.js         + .map    "module" and the import condition
 ├── cjs/stepflow.cjs        + .map    "main" and the require condition
+├── cjs/types/ + cjs/package.json     types for the require condition
 ├── styles/stepflow.css               the ./styles.css subpath
-└── types/                            "types" and the types condition
+└── types/                            "types" and types for the import condition
     ├── index.d.ts          + .map
     ├── Stepflow.d.ts       + .map
     ├── useTour.d.ts        + .map
@@ -51,7 +54,7 @@ dist/
     └── types.d.ts          + .map
 ```
 
-`package.json` sets `"files": ["dist"]`, so the tarball is those fifteen files plus `package.json`, `README.md`, and `LICENSE` — 18 files, about 33 kB packed. Consumers reach all of it through the `exports` map (`.` and `./styles.css`), never through a filesystem path.
+`package.json` sets `"files": ["dist"]`, so the tarball is those files plus `package.json`, `README.md`, and `LICENSE` — 29 files, about 40 kB packed. Consumers reach all of it through the `exports` map (`.` and `./styles.css`), never through a filesystem path.
 
 ## Watch
 
@@ -100,7 +103,7 @@ Run it after `npm run build` — it inspects and packs whatever is in `dist/` ri
 2. Runs `npm pack`, installs the resulting tarball into a fresh temp project alongside React and React DOM, then `require()`s it and asserts `Stepflow` is a function.
 3. Does the same through `import()`.
 4. Resolves `@mohamedelghandour/stepflow/styles.css` from that project, proving the subpath is exported and not just present in the tarball.
-5. Writes a small `.tsx` file that imports `Stepflow` and the `Step` type, and type-checks it with `moduleResolution: "Bundler"`, `strict`, and `skipLibCheck: false`.
+5. Writes a small `.tsx` file that imports `Stepflow` and the `Step` type, and type-checks it with `moduleResolution: "Bundler"`, `strict`, and `skipLibCheck: false`. Then repeats it under `node16`, from both an ES module and a CommonJS project.
 
 It exists because v1.0.2 shipped three times with every entry path in its manifest pointing at a file the build never wrote. Unit tests all passed — they imported from `src/`. Nothing ever consumed the tarball, so nothing caught it, and the package could not be imported at all. Step 1 alone would have caught that; steps 2 through 5 catch the subtler versions, where a path exists but the wrong format or the wrong resolution mode makes it unusable.
 

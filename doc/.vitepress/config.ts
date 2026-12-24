@@ -18,7 +18,7 @@ export default defineConfig({
       "meta",
       {
         property: "og:description",
-        content: "One component, 3.3 kB min+gzip, no runtime dependencies.",
+        content: "One component, 3.4 kB min+gzip, no runtime dependencies.",
       },
     ],
   ],

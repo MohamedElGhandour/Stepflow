@@ -3,7 +3,25 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] — 2026-08-24
+## [2.0.1] — 2026-12-24
+
+### Fixed
+
+- The stylesheet is marked as a side effect, so webpack production builds keep
+  the `styles.css` import. In 2.0.0 it was dropped and the tour had no styling.
+- Types resolve under `node16` and `nodenext`, from both ES module and CommonJS
+  projects. In 2.0.0 only `bundler` resolution worked.
+- Skip and Escape work while an async `onNext` / `onPrev` is pending, so a hung
+  promise cannot trap the user. The abandoned move has no further effect.
+- A pending move no longer advances a tour that was restarted in the meantime.
+- Shortening `steps` mid-tour falls back to the last remaining step instead of
+  leaving the page scroll-locked with no card.
+- An invalid CSS selector as a step target falls back to a centered card, and is
+  named once in `console.error`, instead of throwing inside an effect and
+  unmounting the host app.
+- The `inline` layout gets its intended header padding.
+
+## [2.0.0] — 2026-12-24
 
 Stepflow is now a React library. See [MIGRATION.md](./MIGRATION.md) for a
 line-by-line upgrade path.
@@ -31,8 +49,7 @@ line-by-line upgrade path.
 - `exports` now has a real `"."` subpath with a `types` condition first and a
   `default` fallback, so `require()`, `import`, Vite, and `tsc` all resolve.
 - The stylesheet is reachable as `@mohamedelghandour/stepflow/styles.css`.
-  Previously it shipped in the tarball but no `exports` key referenced it. It is
-  marked as a side effect, so webpack keeps the import in production builds.
+  Previously it shipped in the tarball but no `exports` key referenced it.
 - Type declarations ship and resolve. 1.x emitted one file that imported an
   unresolvable build alias, so consumers silently got `any`.
 - Importing the package no longer throws in SSR. 1.x read `document` at module
@@ -44,11 +61,6 @@ line-by-line upgrade path.
   click-eating overlay on the page.
 - Rapid clicks during an async `onNext` no longer skip a step or double-fire
   callbacks; the controls disable until the promise settles.
-- Skip and Escape work while an async `onNext` / `onPrev` is pending, so a hung
-  promise cannot trap the user. The abandoned move has no further effect.
-- A pending move no longer advances a tour that was restarted in the meantime.
-- Shortening `steps` mid-tour falls back to the last remaining step instead of
-  leaving the page scroll-locked with no card.
 - `complete()` and `cancel()` are idempotent and mutually exclusive.
 - A throwing `onNext` / `onPrev` aborts the move and leaves the tour on its
   current step, instead of ending the tour. This is what makes a validating
@@ -63,9 +75,6 @@ line-by-line upgrade path.
   scroll was locked.
 - A present-but-hidden target now falls back to a centered card instead of
   anchoring a 0×0 highlight at the viewport origin.
-- An invalid CSS selector as a step target also falls back to a centered card,
-  and is named once in `console.error`, instead of throwing inside an effect and
-  unmounting the host app.
 - Position is recomputed on scroll as well as resize, so targets inside scroll
   containers no longer drift.
 - Targets inside nested scroll containers are scrolled into view, via native

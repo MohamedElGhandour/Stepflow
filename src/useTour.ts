@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Status, Step } from "./types";
+import type { Status, Step } from "./types.js";
 
 export interface TourCallbacks {
   onStart?: (step: Step, index: number) => void;

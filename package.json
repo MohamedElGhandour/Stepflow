@@ -1,6 +1,6 @@
 {
   "name": "@mohamedelghandour/stepflow",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A tiny React library for product tours and onboarding walkthroughs",
   "type": "module",
   "sideEffects": [
@@ -11,9 +11,14 @@
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/esm/stepflow.js",
-      "require": "./dist/cjs/stepflow.cjs",
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/esm/stepflow.js"
+      },
+      "require": {
+        "types": "./dist/cjs/types/index.d.ts",
+        "default": "./dist/cjs/stepflow.cjs"
+      },
       "default": "./dist/esm/stepflow.js"
     },
     "./styles.css": "./dist/styles/stepflow.css",
@@ -26,7 +31,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && rollup -c && npm run build:css && npm run build:demo",
+    "build": "rm -rf dist && npm run build:types && rollup -c && npm run build:css && npm run build:demo",
+    "build:types": "tsc -p tsconfig.build.json && mkdir -p dist/cjs && cp -R dist/types dist/cjs/types && echo '{ \"type\": \"commonjs\" }' > dist/cjs/package.json",
     "build:css": "sass src/styles/stepflow.scss dist/styles/stepflow.css --no-source-map --style=expanded",
     "dev": "rollup -c --watch",
     "format": "prettier --write .",

@@ -3,9 +3,8 @@
 Stepflow 2.0 is a React library. The vanilla `start()` API, the vendored
 reactive core, and the IIFE/UMD script-tag builds are gone.
 
-If you need the vanilla API, stay on `1.0.2`. Be aware that 1.0.2 cannot
-actually be imported — every entry path in its manifest pointed at a file the
-build never wrote — so in practice there is nothing to stay on. See
+There is no working 1.x release to stay on: every entry path in its manifest
+pointed at a file the build never wrote, so it cannot be imported. See
 [the packaging fixes](#what-else-changed) below.
 
 ## The shape of the change
