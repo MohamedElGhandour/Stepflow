@@ -8,7 +8,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@mohamedelghandour/stepflow?color=ffb43d&labelColor=171c1f)](https://www.npmjs.com/package/@mohamedelghandour/stepflow)
 [![CI status](https://img.shields.io/github/actions/workflow/status/MohamedElGhandour/Stepflow/ci.yml?branch=main&label=CI&labelColor=171c1f)](https://github.com/MohamedElGhandour/Stepflow/actions/workflows/ci.yml)
-![3.3 kB minified and gzipped](https://img.shields.io/badge/min%2Bgzip-3.3%20kB-ffb43d?labelColor=171c1f)
+![3.4 kB minified and gzipped](https://img.shields.io/badge/min%2Bgzip-3.4%20kB-ffb43d?labelColor=171c1f)
 [![MIT license](https://img.shields.io/badge/license-MIT-ffb43d?labelColor=171c1f)](./LICENSE)
 
 [**Live demo**](https://mohamedelghandour.github.io/Stepflow/demo/) · [**Documentation**](https://mohamedelghandour.github.io/Stepflow/) · [**Changelog**](./CHANGELOG.md) · [**Migrating from 1.x**](./MIGRATION.md)
@@ -17,7 +17,7 @@
 
 ## Why Stepflow
 
-- **Small.** 3.3 kB min+gzip, with no runtime dependencies.
+- **Small.** 3.4 kB min+gzip, with no runtime dependencies.
 - **Yours to control.** One component and a `run` prop. Nothing renders while it is off.
 - **The page stays usable.** The overlay never blocks clicks, so a step can ask the user to press the real button.
 - **Safe async steps.** `onNext` can wait for a request or reject bad input, and Skip and Escape still work while it does.

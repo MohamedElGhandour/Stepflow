@@ -49,7 +49,9 @@ stayed wrong in agreement, and nothing consumed the tarball to notice.
 
 `npm run verify-pack` is the guard: it packs, installs into a temp project, and
 proves `require()`, `import()`, the `./styles.css` subpath, and
-`tsc --moduleResolution Bundler` all resolve. It runs in `prepublishOnly` and in
+types under `bundler` and `node16` (ESM and CommonJS) all resolve. Relative
+imports in `src/` end in `.js` because `node16` consumers need that in the
+declarations. It runs in `prepublishOnly` and in
 CI. **Never change `package.json` paths, `exports`, or `rollup.config.mjs`
 without running it.**
 

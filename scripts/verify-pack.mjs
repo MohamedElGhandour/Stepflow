@@ -7,7 +7,7 @@
  * This does.
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -107,6 +107,32 @@ try {
   );
   run("npx", ["tsc", "-p", "tsconfig.json"], dir);
   console.log("✓ tsc resolves types under moduleResolution: Bundler");
+
+  // node16 is stricter: declarations need explicit .js extensions, and a
+  // CommonJS consumer needs declarations that are themselves CommonJS.
+  for (const type of ["module", "commonjs"]) {
+    const sub = join(dir, type);
+    mkdirSync(sub);
+    writeFileSync(join(sub, "package.json"), JSON.stringify({ type }));
+    writeFileSync(join(sub, "app.tsx"), readFileSync(join(dir, "app.tsx")));
+    writeFileSync(
+      join(sub, "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          strict: true,
+          noEmit: true,
+          jsx: "react-jsx",
+          module: "node16",
+          moduleResolution: "node16",
+          skipLibCheck: false,
+          lib: ["ES2020", "DOM"],
+        },
+        include: ["app.tsx"],
+      })
+    );
+    run("npx", ["tsc", "-p", join(sub, "tsconfig.json")], dir);
+    console.log(`✓ tsc resolves types under node16 from a ${type} project`);
+  }
 
   console.log("\nverify-pack PASSED");
 } catch (error) {

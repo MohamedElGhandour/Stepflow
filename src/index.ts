@@ -1,5 +1,5 @@
-export { Stepflow } from "./Stepflow";
+export { Stepflow } from "./Stepflow.js";
 /** The state machine on its own, for building a custom card. */
-export { useTour } from "./useTour";
-export type { Tour, TourCallbacks } from "./useTour";
-export type * from "./types";
+export { useTour } from "./useTour.js";
+export type { Tour, TourCallbacks } from "./useTour.js";
+export type * from "./types.js";
